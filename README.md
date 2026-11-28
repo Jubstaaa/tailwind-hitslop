@@ -18,7 +18,7 @@ Pure CSS. Zero JavaScript. Zero config.
 </button>
 ```
 
-## Install
+## Getting started
 
 ```bash
 npm install tailwind-hitslop
