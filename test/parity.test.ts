@@ -20,7 +20,7 @@ const fromCss = (c: string[]) => compileWith(indexCss, c)
 const fromPlugin = (c: string[]) => compileWith(`@plugin '${pluginPath}';`, c)
 
 function escapeClass(cand: string) {
-    return cand.replace(/[.[\]]/g, ch => `\\${ch}`)
+    return cand.replaceAll(/[.[\]]/g, ch => `\\${ch}`)
 }
 
 function signature(css: string, cand: string) {
