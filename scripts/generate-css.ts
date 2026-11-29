@@ -81,13 +81,6 @@ function declarations(prefix: string, sides: string[], value: string) {
     )
 }
 
-function withFallbackValueForm(prefix: string, sides: string[]) {
-    return [
-        ...declarations(prefix, sides, SPACING_VALUE),
-        ...declarations(prefix, sides, LENGTH_VALUE),
-    ]
-}
-
 function familyBlocks(family: Family) {
     const { name, prefix } = family
     const blocks = [BANNERS[name]]
@@ -117,6 +110,13 @@ function utility(name: string, family: Family, decls: string[]) {
         ...area(family),
         '}',
     ].join('\n')
+}
+
+function withFallbackValueForm(prefix: string, sides: string[]) {
+    return [
+        ...declarations(prefix, sides, SPACING_VALUE),
+        ...declarations(prefix, sides, LENGTH_VALUE),
+    ]
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -44,9 +44,9 @@ function signature(css: string, cand: string) {
           ? '::before'
           : null
     const values = [
-        ...r.matchAll(/--tw-hit-slop(?:-after)?-([trbl]):\s*([^;]+);/g),
+        ...r.matchAll(/--tw-hit-slop(?:-after)?-([trbl]):([^;]+);/g),
     ]
-        .map(m => `${m[1]}=${resolveValue(m[2])}`)
+        .map(m => `${m[1]}=${resolveValue(m[2] ?? '')}`)
         .sort()
     return {
         generated: r !== '',
