@@ -23,6 +23,16 @@ function escapeClass(cand: string) {
     return cand.replaceAll(/[.[\]]/g, ch => `\\${ch}`)
 }
 
+const SPACING_STEP_REM = 0.25
+
+function resolveValue(raw: string) {
+    const compact = raw.replaceAll(/\s+/g, '')
+    const step = /^calc\(var\(--spacing\)\*(-?[\d.]+)\)$/.exec(compact)
+    if (!step) return compact
+    const rem = Number(step[1]) * SPACING_STEP_REM
+    return rem === 0 ? '0px' : `${rem}rem`
+}
+
 function signature(css: string, cand: string) {
     const r = rule(css, `.${escapeClass(cand)}`)
     const sides = [...r.matchAll(/--tw-hit-slop(?:-after)?-([trbl]):/g)].map(
@@ -33,13 +43,25 @@ function signature(css: string, cand: string) {
         : r.includes('::before')
           ? '::before'
           : null
-    return { generated: r !== '', pseudo, sides: [...new Set(sides)].sort() }
+    const values = [
+        ...r.matchAll(/--tw-hit-slop(?:-after)?-([trbl]):([^;]+);/g),
+    ]
+        .map(m => `${m[1]}=${resolveValue(m[2] ?? '')}`)
+        .sort()
+    return {
+        generated: r !== '',
+        pseudo,
+        sides: [...new Set(sides)].sort(),
+        values: [...new Set(values)],
+    }
 }
 
 const CANDIDATES = [
     'hit-slop',
     'hit-slop-2',
+    'hit-slop-0',
     'hit-slop-3.5',
+    'hit-slop-x-[10px]',
     'hit-slop-[10px]',
     'hit-slop-t-2',
     'hit-slop-r-2',
@@ -49,6 +71,7 @@ const CANDIDATES = [
     'hit-slop-y-2',
     'hit-slop-after',
     'hit-slop-after-2',
+    'hit-slop-after-3.5',
     'hit-slop-after-[10px]',
     'hit-slop-after-t-2',
     'hit-slop-after-r-2',
@@ -61,7 +84,7 @@ const CANDIDATES = [
 ]
 
 describe('index.css and plugin.ts stay in sync', () => {
-    it('emit the same utilities with the same side/pseudo structure', async () => {
+    it('emit the same utilities with the same resolved values, sides and pseudo', async () => {
         const css = await fromCss(CANDIDATES)
         const plugin = await fromPlugin(CANDIDATES)
         for (const cand of CANDIDATES) {

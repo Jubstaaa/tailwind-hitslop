@@ -96,10 +96,7 @@ function familyBlocks(family: Family) {
         }
         const utilityName = suffix ? `${name}-${suffix}-*` : `${name}-*`
         blocks.push(
-            utility(utilityName, family, [
-                ...declarations(prefix, sides, SPACING_VALUE),
-                ...declarations(prefix, sides, LENGTH_VALUE),
-            ])
+            utility(utilityName, family, withFallbackValueForm(prefix, sides))
         )
     }
     return blocks
@@ -113,6 +110,13 @@ function utility(name: string, family: Family, decls: string[]) {
         ...area(family),
         '}',
     ].join('\n')
+}
+
+function withFallbackValueForm(prefix: string, sides: string[]) {
+    return [
+        ...declarations(prefix, sides, SPACING_VALUE),
+        ...declarations(prefix, sides, LENGTH_VALUE),
+    ]
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
