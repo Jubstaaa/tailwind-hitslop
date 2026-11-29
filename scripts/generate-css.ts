@@ -81,6 +81,13 @@ function declarations(prefix: string, sides: string[], value: string) {
     )
 }
 
+function withFallbackValueForm(prefix: string, sides: string[]) {
+    return [
+        ...declarations(prefix, sides, SPACING_VALUE),
+        ...declarations(prefix, sides, LENGTH_VALUE),
+    ]
+}
+
 function familyBlocks(family: Family) {
     const { name, prefix } = family
     const blocks = [BANNERS[name]]
@@ -96,10 +103,7 @@ function familyBlocks(family: Family) {
         }
         const utilityName = suffix ? `${name}-${suffix}-*` : `${name}-*`
         blocks.push(
-            utility(utilityName, family, [
-                ...declarations(prefix, sides, SPACING_VALUE),
-                ...declarations(prefix, sides, LENGTH_VALUE),
-            ])
+            utility(utilityName, family, withFallbackValueForm(prefix, sides))
         )
     }
     return blocks
