@@ -49,6 +49,7 @@
         "build": "tsc -p tsconfig.build.json && cp index.css dist/",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
+        "generate": "bun scripts/generate-css.ts",
         "lint": "eslint .",
         "lint:package": "publint --strict && attw --pack .",
         "test": "bun run build && vitest run --dir test",

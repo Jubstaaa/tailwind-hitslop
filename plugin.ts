@@ -1,3 +1,5 @@
+import { DEBUG_PAINT, FAMILIES, SIDES } from './families'
+
 interface PluginAPI {
     addUtilities(utilities: Record<string, RuleObject>): void
     matchUtilities(
@@ -25,48 +27,12 @@ function area(prefix: string): RuleObject {
     }
 }
 
-function sided(
-    prefix: string,
-    pseudo: string,
-    sides: string[],
-    value: string
-): RuleObject {
-    const vars: RuleObject = {}
-    for (const s of sides) vars[`--tw-hit-slop${prefix}-${s}`] = value
-    return {
-        position: 'relative',
-        ...vars,
-        [`&${pseudo}`]: area(prefix),
-    }
-}
-
-const SIDES: Record<string, string[]> = {
-    '': ['t', 'r', 'b', 'l'],
-    'b': ['b'],
-    'l': ['l'],
-    'r': ['r'],
-    't': ['t'],
-    'x': ['l', 'r'],
-    'y': ['t', 'b'],
-}
-
-const FAMILIES = [
-    { name: 'hit-slop', prefix: '', pseudo: '::before' },
-    { name: 'hit-slop-after', prefix: '-after', pseudo: '::after' },
-]
-
-const DEBUG_PAINT: RuleObject = {
-    backgroundColor: 'rgb(59 130 246 / 0.15)',
-    outline: '1.5px dashed rgb(59 130 246 / 0.6)',
-    outlineOffset: '-1.5px',
-}
-
 // eslint-disable-next-line @typescript-eslint/unbound-method -- PluginAPI holds plain functions, and Tailwind documents destructuring them
 function hitSlop({ addUtilities, matchUtilities, theme }: PluginAPI): void {
     const spacing = theme('spacing')
 
     for (const { name, prefix, pseudo } of FAMILIES) {
-        for (const [suffix, sides] of Object.entries(SIDES)) {
+        for (const [suffix, sides] of SIDES) {
             const utility = suffix ? `${name}-${suffix}` : name
             const values = suffix
                 ? { ...spacing }
@@ -82,6 +48,21 @@ function hitSlop({ addUtilities, matchUtilities, theme }: PluginAPI): void {
         '.hit-slop-after-debug': { '&::after': DEBUG_PAINT },
         '.hit-slop-debug': { '&::before': DEBUG_PAINT },
     })
+}
+
+function sided(
+    prefix: string,
+    pseudo: string,
+    sides: string[],
+    value: string
+): RuleObject {
+    const vars: RuleObject = {}
+    for (const s of sides) vars[`--tw-hit-slop${prefix}-${s}`] = value
+    return {
+        position: 'relative',
+        ...vars,
+        [`&${pseudo}`]: area(prefix),
+    }
 }
 
 export = hitSlop

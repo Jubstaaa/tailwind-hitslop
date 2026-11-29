@@ -9,5 +9,5 @@
         "ignoreDeprecations": "6.0",
         "outDir": "dist"
     },
-    "include": ["plugin.ts"]
+    "include": ["plugin.ts", "families.ts"]
 }
