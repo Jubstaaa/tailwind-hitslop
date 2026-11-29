@@ -39,6 +39,7 @@
         "node": ">=22"
     },
     "scripts": {
+        "generate": "bun scripts/generate-css.ts",
         "build": "tsc -p tsconfig.build.json && cp index.css dist/",
         "test": "bun run build && vitest run --dir test",
         "typecheck": "tsc --noEmit",

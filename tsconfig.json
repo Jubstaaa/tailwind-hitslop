@@ -11,6 +11,8 @@
         "eslint.config.mts",
         "test",
         "plugin.ts",
+        "families.ts",
+        "scripts",
         "eslint.config.mjs",
         "prettier.config.mjs"
     ]
