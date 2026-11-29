@@ -1,62 +1,7 @@
 {
     "name": "tailwind-hitslop",
     "version": "0.2.4",
-    "packageManager": "bun@1.4.4",
     "description": "Hit-slop utilities for Tailwind CSS v4 (and v3 via plugin) — invisible expanded touch targets, like React Native's hitSlop.",
-    "license": "MIT",
-    "author": "İlker Balcılar",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/Jubstaaa/tailwind-hitslop.git"
-    },
-    "homepage": "https://hitslop.ilkerbalcilar.com",
-    "bugs": "https://github.com/Jubstaaa/tailwind-hitslop/issues",
-    "funding": [
-        {
-            "type": "github",
-            "url": "https://github.com/sponsors/Jubstaaa"
-        },
-        {
-            "type": "buy_me_a_coffee",
-            "url": "https://buymeacoffee.com/jubstaa"
-        }
-    ],
-    "style": "./dist/index.css",
-    "types": "./dist/plugin.d.ts",
-    "exports": {
-        ".": {
-            "types": "./dist/plugin.d.ts",
-            "style": "./dist/index.css",
-            "require": "./dist/plugin.js",
-            "import": "./dist/plugin.js",
-            "default": "./dist/index.css"
-        }
-    },
-    "files": [
-        "dist"
-    ],
-    "engines": {
-        "node": ">=22"
-    },
-    "scripts": {
-        "generate": "bun scripts/generate-css.ts",
-        "build": "tsc -p tsconfig.build.json && cp index.css dist/",
-        "test": "bun run build && vitest run --dir test",
-        "typecheck": "tsc --noEmit",
-        "lint": "eslint .",
-        "format": "prettier --write .",
-        "format:check": "prettier --check .",
-        "audit": "bun audit --audit-level=high",
-        "lint:package": "publint --strict && attw --pack ."
-    },
-    "peerDependencies": {
-        "tailwindcss": "^3.0.0 || ^4.0.0"
-    },
-    "peerDependenciesMeta": {
-        "tailwindcss": {
-            "optional": true
-        }
-    },
     "keywords": [
         "tailwindcss",
         "tailwind",
@@ -67,9 +12,52 @@
         "a11y",
         "css"
     ],
+    "homepage": "https://hitslop.ilkerbalcilar.com",
+    "bugs": "https://github.com/Jubstaaa/tailwind-hitslop/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Jubstaaa/tailwind-hitslop.git"
+    },
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/Jubstaaa"
+        },
+        {
+            "type": "buy_me_a_coffee",
+            "url": "https://buymeacoffee.com/jubstaa"
+        }
+    ],
+    "license": "MIT",
+    "author": "İlker Balcılar",
+    "exports": {
+        ".": {
+            "types": "./dist/plugin.d.ts",
+            "style": "./dist/index.css",
+            "require": "./dist/plugin.js",
+            "import": "./dist/plugin.js",
+            "default": "./dist/index.css"
+        }
+    },
+    "types": "./dist/plugin.d.ts",
+    "style": "./dist/index.css",
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "audit": "bun audit --audit-level=high",
+        "build": "tsc -p tsconfig.build.json && cp index.css dist/",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "generate": "bun scripts/generate-css.ts",
+        "lint": "eslint .",
+        "lint:package": "publint --strict && attw --pack .",
+        "test": "bun run build && vitest run --dir test",
+        "typecheck": "tsc --noEmit"
+    },
     "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.5",
-        "@jubstaa/config": "^3.3.0",
+        "@jubstaa/config": "^3.7.0",
         "@tailwindcss/node": "^4.3.0",
         "@types/node": "^22",
         "@typescript/native": "npm:typescript@^7.0.2",
@@ -80,5 +68,17 @@
         "tailwindcss-v3": "npm:tailwindcss@3.0.0",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
         "vitest": "^5.1.0"
+    },
+    "peerDependencies": {
+        "tailwindcss": "^3.0.0 || ^4.0.0"
+    },
+    "peerDependenciesMeta": {
+        "tailwindcss": {
+            "optional": true
+        }
+    },
+    "packageManager": "bun@1.4.4",
+    "engines": {
+        "node": ">=22"
     }
 }
