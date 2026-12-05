@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@f523a09e5fcc321adf5c7c5ede0f888af6592e2a # v3.2.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@cdab42599d456e573bb647730845118f3fdc415f # v3.3.0
         with:
             knip: false
             jscpd: false
@@ -46,7 +46,7 @@ jobs:
 
     lighthouse:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@f523a09e5fcc321adf5c7c5ede0f888af6592e2a # v3.2.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@cdab42599d456e573bb647730845118f3fdc415f # v3.3.0
         with:
             node-version-file: .node-version
             working-directory: site
