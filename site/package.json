@@ -1,15 +1,16 @@
 {
     "name": "site",
-    "private": true,
     "version": "0.0.0",
+    "private": true,
     "type": "module",
     "scripts": {
-        "dev": "vite",
+        "audit": "bun audit --audit-level=high",
         "build": "tsc -b && vite build",
+        "dev": "vite",
+        "lighthouse": "lhci autorun",
         "lint": "eslint .",
         "preview": "vite preview",
-        "test": "vitest run",
-        "audit": "bun audit --audit-level=high"
+        "test": "vitest run"
     },
     "dependencies": {
         "@fontsource-variable/bricolage-grotesque": "^5.3.0",
@@ -27,6 +28,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@lhci/cli": "0.16.1",
         "@testing-library/dom": "^10.4.2",
         "@types/jsdom": "^30.0.0",
         "@types/node": "^26.6.6",
@@ -45,5 +47,6 @@
         "vite": "^8.3.8",
         "vite-prerender-plugin": "^0.5.14",
         "vitest": "^5.1.1"
-    }
+    },
+    "packageManager": "bun@1.4.4"
 }
