@@ -45,6 +45,7 @@ jobs:
                   bun run audit
 
     lighthouse:
+        if: ${{ github.event_name == 'pull_request' }}
         uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@d26f52055a82da41ea5c64bc51e3c20e0189e25e # v3.1.4
         with:
             node-version-file: .node-version
@@ -62,4 +63,4 @@ jobs:
                   GATE_RESULT: ${{ needs.gate.result }}
                   SITE_RESULT: ${{ needs.site.result }}
                   LIGHTHOUSE_RESULT: ${{ needs.lighthouse.result }}
-              run: test "$GATE_RESULT" = success && test "$SITE_RESULT" = success && test "$LIGHTHOUSE_RESULT" = success
+              run: test "$GATE_RESULT" = success && test "$SITE_RESULT" = success && { test "$LIGHTHOUSE_RESULT" = success || test "$LIGHTHOUSE_RESULT" = skipped; }
