@@ -53,13 +53,21 @@ jobs:
             app-directory: site
             output-path: site/dist
 
+    visual:
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@1dcf2e36708c4df814748ddbdec76d06e2617975 # v4.3.1
+        with:
+            node-version-file: .node-version
+            working-directory: site
+            app-directory: site
+
     check:
         if: always()
-        needs: [gate, site, lighthouse]
+        needs: [gate, site, lighthouse, visual]
         runs-on: ubuntu-latest
         timeout-minutes: 2
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: lighthouse
+                  allowed-skips: lighthouse, visual
                   jobs: ${{ toJSON(needs) }}
