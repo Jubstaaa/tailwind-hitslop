@@ -1,0 +1,18 @@
+name: Update visual screenshots
+
+on: workflow_dispatch
+
+permissions:
+    contents: read
+
+jobs:
+    update:
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@47179c98d92f5463204193c4ff589147eb65ae83 # v4.3.0
+        with:
+            node-version-file: .node-version
+            working-directory: site
+            app-directory: site
+            update: true
+            app-client-id: ${{ vars.APP_CLIENT_ID }}
+        secrets:
+            app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
