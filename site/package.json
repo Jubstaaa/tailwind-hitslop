@@ -48,5 +48,5 @@
         "vite-prerender-plugin": "^0.5.14",
         "vitest": "^5.1.1"
     },
-    "packageManager": "bun@1.4.4"
+    "packageManager": "bun@1.4.5"
 }
