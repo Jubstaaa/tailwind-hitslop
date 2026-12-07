@@ -1,9 +1,5 @@
 # tailwind-hitslop
 
-[![npm](https://img.shields.io/npm/v/tailwind-hitslop)](https://www.npmjs.com/package/tailwind-hitslop)
-[![ci](https://github.com/Jubstaaa/tailwind-hitslop/actions/workflows/ci.yml/badge.svg)](https://github.com/Jubstaaa/tailwind-hitslop/actions/workflows/ci.yml)
-[![license](https://img.shields.io/npm/l/tailwind-hitslop)](./LICENSE)
-
 Hit-slop utilities for Tailwind CSS v4 (and v3 via plugin) — invisibly expand an
 element's touch area while its visual size stays exactly the same. The web
 equivalent of React Native's [`hitSlop`](https://reactnative.dev/docs/pressable#hitslop).
@@ -17,6 +13,25 @@ Pure CSS. Zero JavaScript. Zero config.
     <x-icon class="size-4" />
 </button>
 ```
+
+Small visual targets (16px icons, dense toolbars) are miserable to tap. Making
+them visually bigger isn't always an option. Hit-slop expands the _interactive_
+area without touching layout — the [Fitts' Law](https://en.wikipedia.org/wiki/Fitts%27s_law)
+fix designers actually approve.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    families[families.ts] -->|bun run generate| css[index.css, Tailwind v4 @utility rules]
+    families --> plugin[plugin.ts, Tailwind v3 plugin]
+    css & plugin --> pkg[Package export map]
+    pkg -->|"@import"| v4[Tailwind v4 projects]
+    pkg -->|require| v3[Tailwind v3 projects]
+    site[site/] --> demo[Live demo]
+```
+
+One table of utility families in `families.ts` generates both the pure-CSS entry for Tailwind v4 and the JavaScript plugin for v3, and the export map hands each version the right one. A parity test compiles both through Tailwind and compares the output, so the two can never drift. Each utility draws an invisible `::before` (or `::after`) that extends past the element's box.
 
 ## Getting started
 
@@ -46,14 +61,9 @@ Same package name on both — the export map resolves the CSS for `@import` and 
 plugin for `require`. Every utility in the table below works identically on
 either version; the two small differences are noted where they apply.
 
-## Why
+## Usage
 
-Small visual targets (16px icons, dense toolbars) are miserable to tap. Making
-them visually bigger isn't always an option. Hit-slop expands the _interactive_
-area without touching layout — the [Fitts' Law](https://en.wikipedia.org/wiki/Fitts%27s_law)
-fix designers actually approve.
-
-## API
+### API
 
 | Class                                    | Effect                                                             |
 | ---------------------------------------- | ------------------------------------------------------------------ |
@@ -73,7 +83,7 @@ All utilities compose with every core variant:
 <button class="md:hit-slop-0 hit-slop-3">smaller on desktop</button>
 ```
 
-### Theme tokens (optional)
+#### Theme tokens
 
 Define tokens in the `--hit-slop-*` namespace and matching classes appear:
 
@@ -94,7 +104,7 @@ Theme tokens are read by the CSS import (`@import 'tailwind-hitslop'`) only. The
 plugin path (Tailwind v3, or `@plugin` on v4) takes its values from your
 `theme.spacing` instead, which also gives it `hit-slop-px`.
 
-### Touch-first setup (optional)
+#### Touch-first setup
 
 Utilities apply on every pointer by default — a mouse user benefits from a
 forgiving click area too. If you want slop only on touch devices across your
@@ -116,7 +126,7 @@ variant once:
 `any-pointer: coarse` also covers touchscreen laptops; use `pointer: coarse`
 instead if you only care about touch-primary devices.
 
-## How much slop, when?
+### How much slop, when?
 
 - **`hit-slop-1` (4px)** — dense, adjacent targets (toolbars, list rows with
   multiple actions). Keep slops from overlapping neighbors.
@@ -126,7 +136,7 @@ instead if you only care about touch-primary devices.
 
 Wrap in `pointer-coarse:` unless you want it on mouse users too.
 
-## Gotchas (read this)
+### Gotchas
 
 1. **Ancestor `overflow: hidden` clips the slop silently.** Cards, modals and
    scroll containers are the usual suspects. Toggle `hit-slop-debug` and look.
@@ -144,12 +154,26 @@ Wrap in `pointer-coarse:` unless you want it on mouse users too.
 5. **`pointer-events-none` on the host disables the slop too** — by design,
    so disabled buttons don't keep ghost tap areas.
 
-## Prior art
+### Prior art
 
 - React Native's [`hitSlop`](https://reactnative.dev/docs/pressable#hitslop) — the namesake
 - Ahmad Shadeed, [Enhancing the Clickable Area Size](https://ishadeed.com/article/clickable-area/)
 - Tailwind core feature request [#18091](https://github.com/tailwindlabs/tailwindcss/issues/18091) — if the core team ever wants this upstream, the CSS is right here
 - Kian Bazza's [hit-area](https://bazza.dev/craft/2026/hit-area) — a parallel take on the same technique
+
+## Development
+
+```bash
+bun install
+bun run generate
+bun run lint && bun run typecheck && bun run test
+```
+
+Edit `families.ts`, never `index.css` by hand; `bun run generate` rewrites it.
+
+## Deployment
+
+release-please opens the release pull request; merging it publishes the package to npm with provenance. Every push to `main` deploys the demo site through the `static` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions).
 
 ## Sponsorship
 
@@ -159,4 +183,4 @@ on [GitHub Sponsors](https://github.com/sponsors/Jubstaaa) or
 
 ## License
 
-MIT © İlker Balcılar
+[MIT](LICENSE)
