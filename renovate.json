@@ -5,6 +5,11 @@
         {
             "matchDepNames": ["tailwindcss-v3"],
             "allowedVersions": "<4"
+        },
+        {
+            "description": "@types/node follows the lowest Node major this package supports (engines >=22), so the types cannot offer APIs that Node 22 lacks.",
+            "matchPackageNames": ["@types/node"],
+            "allowedVersions": "<23"
         }
     ]
 }
