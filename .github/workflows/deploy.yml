@@ -36,13 +36,13 @@ jobs:
               run: |
                   bun install --frozen-lockfile
                   bun run build
-            - uses: Jubstaaa/deploy-actions/ssh@7910066b70792f3464b39512ddcccd453f26124b # v5.0.0
+            - uses: Jubstaaa/deploy-actions/ssh@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: ${{ secrets.DO_USER }}
                   key: ${{ secrets.DO_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/static@7910066b70792f3464b39512ddcccd453f26124b # v5.0.0
+            - uses: Jubstaaa/deploy-actions/static@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
               with:
                   source-dir: site/dist
                   health-url: https://hitslop.ilkerbalcilar.com/
