@@ -10,7 +10,8 @@
         "lighthouse": "lhci autorun",
         "lint": "eslint .",
         "preview": "vite preview",
-        "test": "vitest run"
+        "test": "vitest run",
+        "verify": "bun run lint && bun run test && bun run build"
     },
     "dependencies": {
         "@fontsource-variable/bricolage-grotesque": "^5.3.0",

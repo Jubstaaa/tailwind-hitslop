@@ -163,13 +163,20 @@ Wrap in `pointer-coarse:` unless you want it on mouse users too.
 
 ## Development
 
+Requires Docker only.
+
 ```bash
-bun install
-bun run generate
-bun run lint && bun run typecheck && bun run test
+docker compose up --watch
 ```
 
-Edit `families.ts`, never `index.css` by hand; `bun run generate` rewrites it.
+This installs the dependencies inside the containers, rebuilds `dist/` and reruns the tests on every save, and serves the docs site at http://localhost:5173. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, build and the package checks) and the site's lint, test and build in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+
+```bash
+docker compose run --rm dev bun run verify
+docker compose run --rm site bun run verify
+```
+
+Edit `families.ts`, never `index.css` by hand; `docker compose run --rm dev bun run generate` rewrites it.
 
 ## Deployment
 

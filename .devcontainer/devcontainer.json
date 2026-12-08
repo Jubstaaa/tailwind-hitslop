@@ -1,0 +1,6 @@
+{
+    "name": "tailwind-hitslop",
+    "dockerComposeFile": "../compose.yaml",
+    "service": "dev",
+    "workspaceFolder": "/app"
+}
