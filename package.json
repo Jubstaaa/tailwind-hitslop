@@ -65,7 +65,7 @@
         "postcss": "^8.5.0",
         "prettier": "^3.10.1",
         "publint": "^0.3.25",
-        "tailwindcss-v3": "npm:tailwindcss@3.0.0",
+        "tailwindcss-v3": "npm:tailwindcss@3.4.19",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
         "vitest": "^5.1.0"
     },
