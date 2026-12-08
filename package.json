@@ -47,13 +47,17 @@
     "scripts": {
         "audit": "bun audit --audit-level=high",
         "build": "tsc -p tsconfig.build.json && cp index.css dist/",
+        "build:watch": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+        "dev": "bun run build && bun run --parallel build:watch test:watch",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "generate": "bun scripts/generate-css.ts",
         "lint": "eslint .",
         "lint:package": "publint --strict && attw --pack .",
         "test": "bun run build && vitest run --dir test",
-        "typecheck": "tsc --noEmit"
+        "test:watch": "vitest --watch",
+        "typecheck": "tsc --noEmit",
+        "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build && bun run lint:package"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.5",
@@ -62,6 +66,7 @@
         "@types/node": "^22",
         "@typescript/native": "npm:typescript@^7.0.2",
         "eslint": "^10.15.0",
+        "lefthook": "^2.3.2",
         "postcss": "^8.5.0",
         "prettier": "^3.10.1",
         "publint": "^0.3.25",

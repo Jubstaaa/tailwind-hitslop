@@ -9,6 +9,7 @@
     "include": [
         "prettier.config.mts",
         "eslint.config.mts",
+        "vitest.config.mts",
         "test",
         "plugin.ts",
         "families.ts",
