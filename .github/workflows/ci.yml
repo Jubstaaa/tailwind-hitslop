@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@d78fde23767911d024976120dd3a8f32ef29d64a # v6.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
         with:
             knip: false
             jscpd: false
@@ -46,7 +46,7 @@ jobs:
 
     lighthouse:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@d78fde23767911d024976120dd3a8f32ef29d64a # v6.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
         with:
             node-version-file: .node-version
             working-directory: site
@@ -55,7 +55,7 @@ jobs:
 
     visual:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@d78fde23767911d024976120dd3a8f32ef29d64a # v6.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
         with:
             node-version-file: .node-version
             working-directory: site
@@ -84,7 +84,7 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: tree
               if: github.event_name == 'pull_request' && env.PUSH == 'true'
-              uses: Jubstaaa/deploy-actions/image-tag@d78fde23767911d024976120dd3a8f32ef29d64a # v6.0.0
+              uses: Jubstaaa/deploy-actions/image-tag@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
               with:
                   image: ${{ env.IMAGE }}
               env:
@@ -104,7 +104,7 @@ jobs:
                   cache-from: type=gha
                   cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
             - if: steps.tree.outputs.found != 'true'
-              uses: Jubstaaa/deploy-actions/image-scan@d78fde23767911d024976120dd3a8f32ef29d64a # v6.0.0
+              uses: Jubstaaa/deploy-actions/image-scan@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
               with:
                   image: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
             - id: push
