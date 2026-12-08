@@ -1,4 +1,10 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "extends": ["github>Jubstaaa/configs"]
+    "extends": ["github>Jubstaaa/configs"],
+    "packageRules": [
+        {
+            "matchDepNames": ["tailwindcss-v3"],
+            "allowedVersions": "<4"
+        }
+    ]
 }
