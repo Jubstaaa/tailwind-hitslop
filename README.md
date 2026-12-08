@@ -180,7 +180,11 @@ Edit `families.ts`, never `index.css` by hand; `docker compose run --rm dev bun 
 
 ## Deployment
 
-release-please opens the release pull request; merging it publishes the package to npm with provenance. Every push to `main` deploys the demo site through the `static` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions).
+release-please opens the release pull request; merging it publishes the package to npm with provenance.
+
+The docs site ships as an image: the `Dockerfile` builds `site/` with Bun and copies only `site/dist` into an unprivileged nginx (`nginx.conf`: hashed `/assets/` cached for a year, HTML revalidated, `/up` for health checks). It is deployed with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). A pull request builds, scans, pushes and attests the image under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it. Kamal starts the new container next to the old one and moves kamal-proxy, behind the droplet's Caddy, once `/up` answers; a container that never becomes healthy leaves the old one serving. Cloudflare caches the HTML at the edge for five minutes, so a deploy is public within that time.
+
+To roll back, run the Deploy workflow with an older commit SHA on main as `image_tag`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to.
 
 ## Sponsorship
 

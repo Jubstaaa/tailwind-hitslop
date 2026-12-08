@@ -1,48 +1,113 @@
-name: Deploy site
+name: Deploy
 
 on:
     push:
         branches: [main]
     workflow_dispatch:
+        inputs:
+            image_tag:
+                description: 'Rollback: redeploy the image of an earlier commit on main, by its full 40-char SHA. Empty deploys HEAD.'
+                required: false
+                default: ''
+                type: string
 
 permissions:
     contents: read
 
-concurrency:
-    group: deploy-site
-    cancel-in-progress: false
+env:
+    IMAGE: ghcr.io/jubstaaa/tailwind-hitslop
 
 jobs:
-    ci:
-        uses: ./.github/workflows/ci.yml
-
-    deploy:
-        environment: Production
-        needs: ci
+    image:
+        if: ${{ !inputs.image_tag }}
         runs-on: ubuntu-latest
-        timeout-minutes: 15
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            packages: write
+            attestations: read
+        outputs:
+            found: ${{ steps.image.outputs.found }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               with:
-                  bun-version-file: package.json
-            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+            - id: image
+              uses: Jubstaaa/deploy-actions/image-tag@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
               with:
-                  node-version-file: .node-version
-            - name: Build docs site
-              working-directory: site
+                  image: ${{ env.IMAGE }}
+                  promote-to: ${{ github.sha }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+
+    ci:
+        needs: image
+        if: ${{ needs.image.outputs.found != 'true' }}
+        uses: ./.github/workflows/ci.yml
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+
+    deploy:
+        environment: Production
+        needs: [image, ci]
+        if: ${{ !cancelled() && (inputs.image_tag || needs.image.outputs.found == 'true' || needs.ci.result == 'success') }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        concurrency:
+            group: production-deploy
+            cancel-in-progress: false
+        permissions:
+            contents: read
+            packages: read
+            attestations: read
+        env:
+            IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
+        steps:
+            - name: Check that the commit is on main
+              env:
+                  GH_TOKEN: ${{ github.token }}
               run: |
-                  bun install --frozen-lockfile
-                  bun run build
+                  [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::image_tag must be a full 40-char commit SHA"; exit 1; }
+                  status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$IMAGE_TAG...main" --jq .status)
+                  [[ "$status" == ahead || "$status" == identical ]] || { echo "::error::$IMAGE_TAG is not a commit on main"; exit 1; }
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ env.IMAGE_TAG }}
+                  persist-credentials: false
+            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+            - id: verified
+              uses: Jubstaaa/deploy-actions/image-tag@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
+              with:
+                  image: ${{ env.IMAGE }}
+                  tag: ${{ env.IMAGE_TAG }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+            - name: Refuse an unverified image
+              if: steps.verified.outputs.found != 'true'
+              run: |
+                  echo "::error::$IMAGE:$IMAGE_TAG has no provenance attestation from that commit's tree"
+                  exit 1
             - uses: Jubstaaa/deploy-actions/ssh@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
               with:
                   host: ${{ secrets.DO_HOST }}
-                  user: ${{ secrets.DO_USER }}
-                  key: ${{ secrets.DO_SSH_KEY }}
+                  user: deploy
+                  key: ${{ secrets.KAMAL_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/static@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
+            - uses: Jubstaaa/deploy-actions/kamal@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
               with:
-                  source-dir: site/dist
-                  health-url: https://hitslop.ilkerbalcilar.com/
+                  version: ${{ env.IMAGE_TAG }}
+                  image: ${{ env.IMAGE }}
+                  image-digest: ${{ steps.verified.outputs.digest }}
+                  registry-password: ${{ secrets.GITHUB_TOKEN }}
