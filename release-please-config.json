@@ -7,12 +7,7 @@
             "exclude-paths": [
                 "site",
                 ".devcontainer",
-                "compose.yaml",
                 ".github",
-                "Dockerfile",
-                ".dockerignore",
-                ".hadolint.yaml",
-                "nginx.conf",
                 "config",
                 ".kamal"
             ]
