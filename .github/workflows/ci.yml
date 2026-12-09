@@ -9,11 +9,11 @@ permissions:
 
 concurrency:
     group: ci-${{ github.ref }}-${{ github.workflow }}
-    cancel-in-progress: true
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             knip: false
             jscpd: false
@@ -44,24 +44,48 @@ jobs:
                   bun run build
                   bun run audit
 
-    lighthouse:
+    site-changed:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
-        with:
-            node-version-file: .node-version
-            working-directory: site
-            app-directory: site
-            output-path: site/dist
+        runs-on: ubuntu-latest
+        timeout-minutes: 2
+        permissions:
+            pull-requests: read
+        outputs:
+            site: ${{ steps.filter.outputs.site }}
+        steps:
+            - id: filter
+              uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+              with:
+                  filters: |
+                      site:
+                        - site/**
+                        - index.css
+                        - families.ts
+                        - scripts/**
+                        - .github/workflows/ci.yml
 
-    visual:
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
+    lighthouse:
+        needs: site-changed
+        if: ${{ needs.site-changed.outputs.site == 'true' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             node-version-file: .node-version
             working-directory: site
             app-directory: site
+
+    smoke:
+        needs: site-changed
+        if: ${{ needs.site-changed.outputs.site == 'true' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
+        with:
+            node-version-file: .node-version
+            working-directory: site
+            build-script: build
+            start-command: bun run preview --port 3000
+            base-urls: http://localhost:3000
 
     image:
+        if: ${{ github.event_name == 'pull_request' }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -71,7 +95,7 @@ jobs:
             attestations: write
         env:
             IMAGE: ghcr.io/jubstaaa/tailwind-hitslop
-            PUSH: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+            PUSH: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -83,8 +107,8 @@ jobs:
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: tree
-              if: github.event_name == 'pull_request' && env.PUSH == 'true'
-              uses: Jubstaaa/deploy-actions/image-tag@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
+              if: env.PUSH == 'true'
+              uses: Jubstaaa/deploy-actions/image-tag@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
               with:
                   image: ${{ env.IMAGE }}
               env:
@@ -102,9 +126,8 @@ jobs:
                   load: true
                   tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
                   cache-from: type=gha
-                  cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
             - if: steps.tree.outputs.found != 'true'
-              uses: Jubstaaa/deploy-actions/image-scan@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
+              uses: Jubstaaa/deploy-actions/image-scan@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
               with:
                   image: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
             - id: push
@@ -123,11 +146,11 @@ jobs:
 
     check:
         if: always()
-        needs: [gate, site, image, lighthouse, visual]
+        needs: [gate, site, image, site-changed, lighthouse, smoke]
         runs-on: ubuntu-latest
         timeout-minutes: 2
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: lighthouse, visual
+                  allowed-skips: image, site-changed, lighthouse, smoke
                   jobs: ${{ toJSON(needs) }}
