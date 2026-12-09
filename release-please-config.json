@@ -8,7 +8,13 @@
                 "site",
                 ".devcontainer",
                 "compose.yaml",
-                ".github"
+                ".github",
+                "Dockerfile",
+                ".dockerignore",
+                ".hadolint.yaml",
+                "nginx.conf",
+                "config",
+                ".kamal"
             ]
         }
     }
