@@ -2,7 +2,6 @@
 .github
 **/node_modules
 **/dist
-site/visual-snapshots
 .lighthouseci
 .env
 .DS_Store

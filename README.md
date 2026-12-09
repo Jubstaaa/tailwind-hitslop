@@ -169,7 +169,7 @@ Requires Docker only.
 docker compose up --watch
 ```
 
-This installs the dependencies inside the containers, rebuilds `dist/` and reruns the tests on every save, and serves the docs site at http://localhost:5173. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, build and the package checks) and the site's lint, test and build in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+This installs the dependencies inside the containers, rebuilds `dist/` and reruns the tests on every save, and serves the docs site at http://localhost:5173. The first run also installs the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs), which run in the container: ESLint and Prettier on the staged package files before each commit, and `typecheck` before each push. If they are missing, install them with `docker compose run --rm dev bunx lefthook install`. CI runs the full checks; run them by hand before a large change with:
 
 ```bash
 docker compose run --rm dev bun run verify
@@ -180,11 +180,11 @@ Edit `families.ts`, never `index.css` by hand; `docker compose run --rm dev bun 
 
 ## Deployment
 
-release-please opens the release pull request; merging it publishes the package to npm with provenance.
+release-please opens the release pull request; merging it publishes the package to npm with provenance. Changes under `site/`, `.github/`, `.devcontainer/` and `compose.yaml` never reach the package, so `release-please-config.json` leaves them out of releases.
 
-The docs site ships as an image: the `Dockerfile` builds `site/` with Bun and copies only `site/dist` into an unprivileged nginx (`nginx.conf`: hashed `/assets/` cached for a year, HTML revalidated, the security headers on every response, `/up` for health checks). It is deployed with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). A pull request builds, scans, pushes and attests the image under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it. Kamal starts the new container next to the old one and moves kamal-proxy, which the Cloudflare Tunnel reaches, once `/up` answers; a container that never becomes healthy leaves the old one serving. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `hitslop.ilkerbalcilar.com` (token `CLOUDFLARE_PURGE_TOKEN` in the Production environment), so the new pages are public at once. `/up` is never cached.
+The docs site ships as an image: the `Dockerfile` builds `site/` with Bun and copies only `site/dist` into an unprivileged nginx (`nginx.conf`: hashed `/assets/` cached for a year, HTML revalidated, the security headers on every response, `/up` for health checks). It is deployed with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), after CI passed for the same commit. A pull request builds, scans, pushes and attests the image under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it; a commit that changes nothing the image is built from deploys nothing. Pull requests that change the site also run Lighthouse CI and a Playwright smoke test of the local build in Chromium, Firefox and WebKit at desktop and mobile sizes. Kamal starts the new container next to the old one and moves kamal-proxy, which the Cloudflare Tunnel reaches, once `/up` answers; a container that never becomes healthy leaves the old one serving. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `hitslop.ilkerbalcilar.com` (token `CLOUDFLARE_PURGE_TOKEN` in the Production environment), so the new pages are public at once. `/up` is never cached.
 
-To roll back, run the Deploy workflow with an older commit SHA on main as `image_tag`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to.
+To roll back, run the Deploy workflow with an older commit SHA on main as `version`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to.
 
 ## Sponsorship
 
