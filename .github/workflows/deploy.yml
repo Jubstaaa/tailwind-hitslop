@@ -49,7 +49,7 @@ jobs:
 
     smoke:
         needs: deploy
-        if: ${{ needs.deploy.outputs.deployed == 'true' }}
+        if: ${{ needs.deploy.result == 'success' }}
         permissions:
             contents: read
         uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@9aa13499d2d2d49bc3994a87456b7347c8bf4ffc # v7.0.0
