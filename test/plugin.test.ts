@@ -45,11 +45,18 @@ const engines: [string, (c: string[]) => Promise<string>][] = [
 describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
     it('bare hit-slop defaults all four sides to spacing 2', async () => {
         const r = rule(await build(['hit-slop']), '.hit-slop')
-        expect(r).toContain('position: relative')
         expect(r).toContain('--tw-hit-slop-t: 0.5rem')
         expect(r).toContain('--tw-hit-slop-r: 0.5rem')
         expect(r).toContain('--tw-hit-slop-b: 0.5rem')
         expect(r).toContain('--tw-hit-slop-l: 0.5rem')
+    })
+
+    it('sets position: relative only at zero specificity, so absolute wins', async () => {
+        const css = await build(['absolute', 'hit-slop'])
+        expect(css).toMatch(
+            /:where\((&|\.hit-slop)\)\s*\{\s*position: relative/
+        )
+        expect(css).not.toMatch(/\.hit-slop\s*\{\s*position: relative/)
     })
 
     it('renders the ::before hit area reading the side vars', async () => {
