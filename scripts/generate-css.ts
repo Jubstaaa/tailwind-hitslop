@@ -1,7 +1,14 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-import { DEBUG_PAINT, FAMILIES, type Family, SIDES } from '../families'
+import {
+    DEBUG_PAINT,
+    EDGES,
+    FAMILIES,
+    type Family,
+    SIDES,
+    slopVar,
+} from '../families'
 
 const SPACING_VALUE = '--spacing(--value(number))'
 const LENGTH_VALUE = '--value(--hit-slop-*, [length])'
@@ -11,7 +18,11 @@ const dashify = (property: string) =>
     property.replaceAll(/[A-Z]/g, c => `-${c.toLowerCase()}`)
 
 export function buildCss(): string {
-    const blocks = [...FAMILIES.flatMap(familyBlocks), ...debugBlocks()]
+    const blocks = [
+        ...propertyBlocks(),
+        ...FAMILIES.flatMap(familyBlocks),
+        ...debugBlocks(),
+    ]
     return `${blocks.join('\n\n')}\n`
 }
 
@@ -21,6 +32,9 @@ function area({ prefix, pseudo }: Family) {
     return [
         `${INDENT}&${pseudo} {`,
         `${INDENT}${INDENT}content: '';`,
+        ...EDGES.map(
+            side => `${INDENT}${INDENT}${slopVar(prefix, side)}: inherit;`
+        ),
         `${INDENT}${INDENT}position: absolute;`,
         edge('t', 'top'),
         edge('r', 'right'),
@@ -73,6 +87,20 @@ function familyBlocks(family: Family) {
         )
     }
     return blocks
+}
+
+function propertyBlocks() {
+    return FAMILIES.flatMap(({ prefix }) =>
+        EDGES.map(side =>
+            [
+                `@property ${slopVar(prefix, side)} {`,
+                `${INDENT}syntax: '<length>';`,
+                `${INDENT}inherits: false;`,
+                `${INDENT}initial-value: 0px;`,
+                '}',
+            ].join('\n')
+        )
+    )
 }
 
 function utility(name: string, family: Family, decls: string[]) {

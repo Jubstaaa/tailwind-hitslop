@@ -2,7 +2,13 @@ import { compile } from '@tailwindcss/node'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { rule } from './css-rule'
+import {
+    NON_INHERITED_LENGTH,
+    own,
+    registrations,
+    rule,
+    SLOP_VARS,
+} from './css-rule'
 
 const plugin = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
 
@@ -60,7 +66,7 @@ describe('functional hit-slop-*', () => {
 
     it('drops the unresolved value arms (no duplicate declarations)', async () => {
         const css = await compileWith(['hit-slop-2'])
-        const r = rule(css, '.hit-slop-2')
+        const r = own(css, '.hit-slop-2')
         expect(r.match(/--tw-hit-slop-t:/g)).toHaveLength(1)
     })
 
@@ -82,7 +88,7 @@ describe('functional hit-slop-*', () => {
 describe('directional and axis utilities', () => {
     it('sets only its own side var', async () => {
         const css = await compileWith(['hit-slop-t-2'])
-        const r = rule(css, '.hit-slop-t-2')
+        const r = own(css, '.hit-slop-t-2')
         expect(r).toContain('--tw-hit-slop-t: calc(var(--spacing) * 2)')
         expect(r).not.toContain('--tw-hit-slop-b:')
         expect(r).not.toContain('--tw-hit-slop-l:')
@@ -91,8 +97,8 @@ describe('directional and axis utilities', () => {
 
     it('axis utilities set their two sides and stack with each other', async () => {
         const css = await compileWith(['hit-slop-x-1', 'hit-slop-y-3'])
-        const x = rule(css, '.hit-slop-x-1')
-        const y = rule(css, '.hit-slop-y-3')
+        const x = own(css, '.hit-slop-x-1')
+        const y = own(css, '.hit-slop-y-3')
         expect(x).toContain('--tw-hit-slop-l: calc(var(--spacing) * 1)')
         expect(x).toContain('--tw-hit-slop-r: calc(var(--spacing) * 1)')
         expect(x).not.toContain('--tw-hit-slop-t:')
@@ -194,6 +200,26 @@ describe('core variant composition', () => {
 
     it('emits nothing for negative or junk candidates', async () => {
         const css = await compileWith(['-hit-slop-2', 'hit-slop-junk!!'])
-        expect(css).not.toContain('hit-slop')
+        expect(css).not.toContain('.hit-slop')
+        expect(css).not.toContain('.-hit-slop')
+    })
+})
+
+describe('nested hit-slop elements', () => {
+    it('registers every slop var as a non-inherited length, so a nested element starts at 0px', async () => {
+        const found = registrations(await compileWith(['hit-slop-2']))
+        for (const name of SLOP_VARS) {
+            expect(found.get(name), name).toBe(NON_INHERITED_LENGTH)
+        }
+    })
+
+    it('makes the pseudo element inherit the host slop explicitly', async () => {
+        const css = await compileWith(['hit-slop-6', 'hit-slop-after-x-2'])
+        const before = rule(css, '.hit-slop-6')
+        const after = rule(css, '.hit-slop-after-x-2')
+        for (const side of ['t', 'r', 'b', 'l']) {
+            expect(before).toContain(`--tw-hit-slop-${side}: inherit`)
+            expect(after).toContain(`--tw-hit-slop-after-${side}: inherit`)
+        }
     })
 })
