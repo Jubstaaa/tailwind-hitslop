@@ -30,6 +30,10 @@
     ],
     "license": "MIT",
     "author": "İlker Balcılar",
+    "sideEffects": [
+        "*.css"
+    ],
+    "type": "commonjs",
     "exports": {
         ".": {
             "types": "./dist/plugin.d.ts",
@@ -52,24 +56,29 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "generate": "bun scripts/generate-css.ts",
+        "knip": "knip --treat-config-hints-as-errors",
         "lint": "eslint .",
         "lint:package": "publint --strict && attw --pack .",
+        "size": "size-limit",
         "test": "bun run build && vitest run --dir test",
         "test:watch": "vitest --watch",
         "typecheck": "tsc --noEmit",
-        "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build && bun run lint:package"
+        "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run build && bun run lint:package && bun run size"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.5",
         "@jubstaa/config": "^4.1.1",
+        "@size-limit/file": "^14.3.0",
         "@tailwindcss/node": "^4.3.0",
         "@types/node": "^22",
         "@typescript/native": "npm:typescript@^7.0.2",
         "eslint": "^10.15.0",
+        "knip": "^6.47.0",
         "lefthook": "^2.3.2",
         "postcss": "^8.5.0",
         "prettier": "^3.10.1",
         "publint": "^0.3.25",
+        "size-limit": "^14.3.0",
         "tailwindcss": "^4.3.0",
         "tailwindcss-v3": "npm:tailwindcss@3.4.19",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
@@ -86,5 +95,10 @@
     "packageManager": "bun@1.4.5",
     "engines": {
         "node": ">=22"
+    },
+    "knip": {
+        "ignore": [
+            "site/**"
+        ]
     }
 }
