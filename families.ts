@@ -4,8 +4,10 @@ export interface Family {
     pseudo: string
 }
 
+export const EDGES = ['t', 'r', 'b', 'l']
+
 export const SIDES: (readonly [string, string[]])[] = [
-    ['', ['t', 'r', 'b', 'l']],
+    ['', EDGES],
     ['t', ['t']],
     ['r', ['r']],
     ['b', ['b']],
@@ -24,3 +26,6 @@ export const DEBUG_PAINT: Record<string, string> = {
     outline: '1.5px dashed rgb(59 130 246 / 0.6)',
     outlineOffset: '-1.5px',
 }
+
+export const slopVar = (prefix: string, side: string): string =>
+    `--tw-hit-slop${prefix}-${side}`

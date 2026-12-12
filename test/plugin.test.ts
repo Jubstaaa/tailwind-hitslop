@@ -5,7 +5,13 @@ import tailwind3 from 'tailwindcss-v3'
 import { describe, expect, it } from 'vitest'
 
 import hitslop from '../plugin'
-import { rule } from './css-rule'
+import {
+    NON_INHERITED_LENGTH,
+    own,
+    registrations,
+    rule,
+    SLOP_VARS,
+} from './css-rule'
 
 const pluginPath = fileURLToPath(new URL('../dist/plugin.js', import.meta.url))
 
@@ -22,7 +28,7 @@ async function compileV3(candidates: string[]) {
             corePlugins: { preflight: false },
             plugins: [hitslop],
         }),
-    ]).process('@tailwind utilities;', { from: undefined })
+    ]).process('@tailwind base;\n@tailwind utilities;', { from: undefined })
     return result.css
 }
 
@@ -78,7 +84,7 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
     })
 
     it('directional utility sets only its own side var', async () => {
-        const r = rule(await build(['hit-slop-t-2']), '.hit-slop-t-2')
+        const r = own(await build(['hit-slop-t-2']), '.hit-slop-t-2')
         expect(r).toContain('--tw-hit-slop-t: 0.5rem')
         expect(r).not.toContain('--tw-hit-slop-b:')
         expect(r).not.toContain('--tw-hit-slop-l:')
@@ -86,11 +92,11 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
     })
 
     it('axis utilities set their two sides', async () => {
-        const x = rule(await build(['hit-slop-x-1']), '.hit-slop-x-1')
+        const x = own(await build(['hit-slop-x-1']), '.hit-slop-x-1')
         expect(x).toContain('--tw-hit-slop-l: 0.25rem')
         expect(x).toContain('--tw-hit-slop-r: 0.25rem')
         expect(x).not.toContain('--tw-hit-slop-t:')
-        const y = rule(await build(['hit-slop-y-3']), '.hit-slop-y-3')
+        const y = own(await build(['hit-slop-y-3']), '.hit-slop-y-3')
         expect(y).toContain('--tw-hit-slop-t: 0.75rem')
         expect(y).toContain('--tw-hit-slop-b: 0.75rem')
         expect(y).not.toContain('--tw-hit-slop-l:')
@@ -122,6 +128,25 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
         const css = await build(['hit-slop-after-debug'])
         expect(rule(css, '.hit-slop-after-debug')).toContain('outline')
         expect(rule(css, '.hit-slop-after-debug')).not.toContain('::before')
+    })
+
+    it('registers every slop var as a non-inherited length, so nested elements start at 0px', async () => {
+        const found = registrations(await build(['hit-slop-2']))
+        for (const name of SLOP_VARS) {
+            expect(found.get(name), name).toBe(NON_INHERITED_LENGTH)
+        }
+    })
+
+    it('makes the pseudo element inherit the host slop explicitly', async () => {
+        const before = rule(await build(['hit-slop-2']), '.hit-slop-2')
+        const after = rule(
+            await build(['hit-slop-after-2']),
+            '.hit-slop-after-2'
+        )
+        for (const side of ['t', 'r', 'b', 'l']) {
+            expect(before).toContain(`--tw-hit-slop-${side}: inherit`)
+            expect(after).toContain(`--tw-hit-slop-after-${side}: inherit`)
+        }
     })
 
     it('emits nothing for negative candidates', async () => {
