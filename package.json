@@ -61,7 +61,7 @@
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.5",
-        "@jubstaa/config": "^3.25.0",
+        "@jubstaa/config": "^4.0.0",
         "@tailwindcss/node": "^4.3.0",
         "@types/node": "^22",
         "@typescript/native": "npm:typescript@^7.0.2",

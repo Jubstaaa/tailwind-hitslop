@@ -3,30 +3,6 @@ import { fileURLToPath } from 'node:url'
 
 import { DEBUG_PAINT, FAMILIES, type Family, SIDES } from '../families'
 
-const HEADER = `/*
- * tailwind-hitslop — hit-slop utilities for Tailwind CSS v4
- * Invisible expanded touch targets; visual size stays unchanged.
- *
- * Usage:
- *   @import 'tailwindcss';
- *   @import 'tailwind-hitslop';
- *
- * Gotchas (full list in README):
- *   - An ancestor with overflow:hidden silently clips the slop. Verify with hit-slop-debug.
- *   - The main family renders via ::before. If ::before is taken, use hit-slop-after-*.
- *   - WCAG 2.5.8 audits measure the rendered box; hit-slop improves tap ergonomics,
- *     not audit results. Combine with min-h-* / min-w-* when compliance matters.
- */`
-
-const BANNERS: Record<string, string> = {
-    'debug':
-        '/* ──────────────── debug — visualize the expanded hit areas ──────────────── */',
-    'hit-slop':
-        '/* ────────────────────────── main family (::before) ────────────────────────── */',
-    'hit-slop-after':
-        '/* ──────────────── fallback family (::after) — for elements whose ::before is taken ──────────────── */',
-}
-
 const SPACING_VALUE = '--spacing(--value(number))'
 const LENGTH_VALUE = '--value(--hit-slop-*, [length])'
 const INDENT = '    '
@@ -35,7 +11,7 @@ const dashify = (property: string) =>
     property.replaceAll(/[A-Z]/g, c => `-${c.toLowerCase()}`)
 
 export function buildCss(): string {
-    const blocks = [HEADER, ...FAMILIES.flatMap(familyBlocks), ...debugBlocks()]
+    const blocks = [...FAMILIES.flatMap(familyBlocks), ...debugBlocks()]
     return `${blocks.join('\n\n')}\n`
 }
 
@@ -61,18 +37,15 @@ function debugBlocks() {
         ([property, value]) =>
             `${INDENT}${INDENT}${dashify(property)}: ${value};`
     )
-    return [
-        BANNERS.debug,
-        ...FAMILIES.map(({ name, pseudo }) =>
-            [
-                `@utility ${name}-debug {`,
-                `${INDENT}&${pseudo} {`,
-                ...paint,
-                `${INDENT}}`,
-                '}',
-            ].join('\n')
-        ),
-    ]
+    return FAMILIES.map(({ name, pseudo }) =>
+        [
+            `@utility ${name}-debug {`,
+            `${INDENT}&${pseudo} {`,
+            ...paint,
+            `${INDENT}}`,
+            '}',
+        ].join('\n')
+    )
 }
 
 function declarations(prefix: string, sides: string[], value: string) {
@@ -83,7 +56,7 @@ function declarations(prefix: string, sides: string[], value: string) {
 
 function familyBlocks(family: Family) {
     const { name, prefix } = family
-    const blocks = [BANNERS[name]]
+    const blocks: string[] = []
     for (const [suffix, sides] of SIDES) {
         if (suffix === '') {
             blocks.push(

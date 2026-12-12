@@ -12,8 +12,6 @@ export function useCopyToClipboard() {
         try {
             await navigator.clipboard.writeText(text)
         } catch (error) {
-            // Denied permission or an insecure context: no "copied" feedback,
-            // and the text stays on screen to select by hand.
             console.error('Copying to the clipboard failed', error)
             return
         }

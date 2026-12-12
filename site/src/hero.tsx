@@ -22,8 +22,6 @@ export default function Hero() {
                     <span className='size-1.5 rounded-full bg-blue-500' />
                     Tailwind v3 &amp; v4 · pure CSS
                 </span>
-                {/* The heading and lede are the LCP candidates: they paint at once instead of
-                    fading in, so the largest paint is not held back by the entrance animation. */}
                 <h1 className='mt-7 font-display text-5xl font-extrabold tracking-tight text-balance sm:text-6xl'>
                     tailwind-<span className='text-blue-500'>hitslop</span>
                 </h1>
