@@ -9,8 +9,6 @@ const app = (
     </StrictMode>
 )
 
-// The build runs this module in Node to prerender the page (see prerender()
-// below and vite-prerender-plugin), where there is no document to mount into.
 if (typeof window !== 'undefined') {
     const root = document.getElementById('root')
     if (!root) throw new Error('#root is missing from index.html')

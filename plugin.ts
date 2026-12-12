@@ -59,8 +59,6 @@ function sided(
     const vars: RuleObject = {}
     for (const s of sides) vars[`--tw-hit-slop${prefix}-${s}`] = value
     return {
-        // Zero specificity, so absolute, fixed or sticky on the same element
-        // wins whatever order Tailwind v3 emits the utilities in.
         ':where(&)': { position: 'relative' },
         ...vars,
         [`&${pseudo}`]: area(prefix),
