@@ -10,6 +10,7 @@
         "prettier.config.mts",
         "eslint.config.mts",
         "vitest.config.mts",
+        ".size-limit.mts",
         "test",
         "plugin.ts",
         "families.ts",
