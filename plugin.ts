@@ -4,7 +4,7 @@ interface PluginAPI {
     addUtilities(utilities: Record<string, RuleObject>): void
     matchUtilities(
         utilities: Record<string, (value: string) => RuleObject>,
-        options?: { type?: string[]; values?: Record<string, string> }
+        options?: { type?: 'length'[]; values?: Record<string, string> }
     ): void
     theme(path: 'spacing'): Record<string, string>
     theme(path: string, defaultValue?: string): string
