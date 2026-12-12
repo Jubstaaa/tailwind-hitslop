@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/Jubstaaa/tailwind-hitslop/compare/v0.3.0...v0.3.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* stop slop values from inheriting into nested elements ([#137](https://github.com/Jubstaaa/tailwind-hitslop/issues/137)) ([82a9ee8](https://github.com/Jubstaaa/tailwind-hitslop/commit/82a9ee805fd52333291fe55ac5520f0f2936cef4))
+* **types:** accept the plugin in a typed Tailwind v3 config ([#135](https://github.com/Jubstaaa/tailwind-hitslop/issues/135)) ([9b95228](https://github.com/Jubstaaa/tailwind-hitslop/commit/9b95228289f69d8385695b2e933d9af881a04c2f))
+
 ## [0.3.0](https://github.com/Jubstaaa/tailwind-hitslop/compare/v0.2.5...v0.3.0) (2026-12-11)
 
 
