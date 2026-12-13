@@ -23,12 +23,14 @@ export function buildCss(): string {
         ...FAMILIES.flatMap(familyBlocks),
         ...debugBlocks(),
     ]
+
     return `${blocks.join('\n\n')}\n`
 }
 
 function area({ prefix, pseudo }: Family) {
     const edge = (side: string, property: string) =>
         `${INDENT}${INDENT}${property}: calc(var(--tw-hit-slop${prefix}-${side}, 0px) * -1);`
+
     return [
         `${INDENT}&${pseudo} {`,
         `${INDENT}${INDENT}content: '';`,
@@ -51,6 +53,7 @@ function debugBlocks() {
         ([property, value]) =>
             `${INDENT}${INDENT}${dashify(property)}: ${value};`
     )
+
     return FAMILIES.map(({ name, pseudo }) =>
         [
             `@utility ${name}-debug {`,
@@ -71,6 +74,7 @@ function declarations(prefix: string, sides: string[], value: string) {
 function familyBlocks(family: Family) {
     const { name, prefix } = family
     const blocks: string[] = []
+
     for (const [suffix, sides] of SIDES) {
         if (suffix === '') {
             blocks.push(
@@ -81,11 +85,14 @@ function familyBlocks(family: Family) {
                 )
             )
         }
+
         const utilityName = suffix ? `${name}-${suffix}-*` : `${name}-*`
+
         blocks.push(
             utility(utilityName, family, withFallbackValueForm(prefix, sides))
         )
     }
+
     return blocks
 }
 

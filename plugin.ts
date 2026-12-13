@@ -61,6 +61,7 @@ function hitSlop({
             const values = suffix
                 ? { ...spacing }
                 : { ...spacing, DEFAULT: theme('spacing.2', '0.5rem') }
+
             matchUtilities(
                 { [utility]: value => sided(prefix, pseudo, sides, value) },
                 { type: ['length'], values }
@@ -81,7 +82,11 @@ function sided(
     value: string
 ): RuleObject {
     const vars: RuleObject = {}
-    for (const s of sides) vars[slopVar(prefix, s)] = value
+
+    for (const s of sides) {
+        vars[slopVar(prefix, s)] = value
+    }
+
     return {
         ':where(&)': { position: 'relative' },
         ...vars,

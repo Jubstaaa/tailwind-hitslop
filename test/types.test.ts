@@ -11,6 +11,7 @@ describe('plugin types', () => {
             NonNullable<V3Config['plugins']>[number]
         >()
         const config: V3Config = { content: [], plugins: [hitslop] }
+
         expectTypeOf(config).toEqualTypeOf<V3Config>()
     })
 
@@ -19,6 +20,7 @@ describe('plugin types', () => {
             NonNullable<V4Config['plugins']>[number]
         >()
         const config: V4Config = { content: [], plugins: [hitslop] }
+
         expectTypeOf(config).toEqualTypeOf<V4Config>()
     })
 })

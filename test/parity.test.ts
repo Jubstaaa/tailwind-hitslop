@@ -13,6 +13,7 @@ async function compileWith(layer: string, candidates: string[]) {
         base: process.cwd(),
         onDependency: () => {},
     })
+
     return build(candidates)
 }
 
@@ -28,8 +29,13 @@ const SPACING_STEP_REM = 0.25
 function resolveValue(raw: string) {
     const compact = raw.replaceAll(/\s+/g, '')
     const step = /^calc\(var\(--spacing\)\*(-?[\d.]+)\)$/.exec(compact)
-    if (!step) return compact
+
+    if (!step) {
+        return compact
+    }
+
     const rem = Number(step[1]) * SPACING_STEP_REM
+
     return rem === 0 ? '0px' : `${rem}rem`
 }
 
@@ -48,6 +54,7 @@ function signature(css: string, cand: string) {
     ]
         .map(m => `${m[1]}=${resolveValue(m[2] ?? '')}`)
         .sort()
+
     return {
         generated: r !== '',
         pseudo,
@@ -87,9 +94,11 @@ describe('index.css and plugin.ts stay in sync', () => {
     it('emit the same utilities with the same resolved values, sides and pseudo', async () => {
         const css = await fromCss(CANDIDATES)
         const plugin = await fromPlugin(CANDIDATES)
+
         for (const cand of CANDIDATES) {
             const a = signature(css, cand)
             const b = signature(plugin, cand)
+
             expect(a.generated, `${cand}: missing from index.css`).toBe(true)
             expect(b.generated, `${cand}: missing from plugin`).toBe(true)
             expect(b, `${cand}: diverges between index.css and plugin`).toEqual(
