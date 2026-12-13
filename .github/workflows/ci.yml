@@ -21,6 +21,7 @@ jobs:
                 lint:package
                 size
             node-version-file: .node-version
+            hadolint-preset: http
 
     site:
         runs-on: ubuntu-latest
@@ -96,6 +97,12 @@ jobs:
         with:
             image: ghcr.io/jubstaaa/tailwind-hitslop
             push: true
+            deploy-paths: |
+                Dockerfile
+                .dockerignore
+                nginx.conf
+                index.css
+                site
 
     check:
         if: always()

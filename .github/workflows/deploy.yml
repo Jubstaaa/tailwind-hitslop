@@ -55,6 +55,12 @@ jobs:
             version: ${{ inputs.version }}
             cloudflare-zone-id: 4c77b2bc9b04bdc49ba9d423ec4f1d42
             cloudflare-purge-hosts: hitslop.ilkerbalcilar.com
+            deploy-paths: |
+                Dockerfile
+                .dockerignore
+                nginx.conf
+                index.css
+                site
         secrets:
             DO_HOST: ${{ secrets.DO_HOST }}
             DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
