@@ -67,7 +67,7 @@
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.5",
-        "@jubstaa/config": "^4.1.1",
+        "@jubstaa/config": "^4.2.1",
         "@size-limit/file": "^14.3.0",
         "@tailwindcss/node": "^4.3.0",
         "@types/node": "^22",
