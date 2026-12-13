@@ -39,6 +39,7 @@ jobs:
               working-directory: site
               run: |
                   bun install --frozen-lockfile
+                  bun run format:check
                   bun run lint
                   bun run test
                   bun run build

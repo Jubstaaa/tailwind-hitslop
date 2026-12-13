@@ -143,12 +143,24 @@
 @layer components {
     .blueprint-grid {
         background-image:
-            linear-gradient(to right, rgb(59 130 246 / 0.05) 1px, transparent 1px),
-            linear-gradient(to bottom, rgb(59 130 246 / 0.05) 1px, transparent 1px);
+            linear-gradient(
+                to right,
+                rgb(59 130 246 / 0.05) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                to bottom,
+                rgb(59 130 246 / 0.05) 1px,
+                transparent 1px
+            );
         background-size: 32px 32px;
     }
     .blueprint-glow {
-        background: radial-gradient(60% 50% at 50% 0%, rgb(59 130 246 / 0.18) 0%, transparent 70%);
+        background: radial-gradient(
+            60% 50% at 50% 0%,
+            rgb(59 130 246 / 0.18) 0%,
+            transparent 70%
+        );
     }
 }
 
