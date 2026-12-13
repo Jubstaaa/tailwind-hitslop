@@ -1,7 +1,0 @@
-ignored:
-    - DL3008
-    - DL3018
-    - DL3066
-override:
-    error:
-        - DL3057
