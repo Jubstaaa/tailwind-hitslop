@@ -29,6 +29,7 @@ async function compileV3(candidates: string[]) {
             plugins: [hitslop],
         }),
     ]).process('@tailwind base;\n@tailwind utilities;', { from: undefined })
+
     return result.css
 }
 
@@ -40,6 +41,7 @@ async function compileV4(candidates: string[]) {
             onDependency: () => {},
         }
     )
+
     return build(candidates)
 }
 
@@ -51,6 +53,7 @@ const engines: [string, (c: string[]) => Promise<string>][] = [
 describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
     it('bare hit-slop defaults all four sides to spacing 2', async () => {
         const r = rule(await build(['hit-slop']), '.hit-slop')
+
         expect(r).toContain('--tw-hit-slop-t: 0.5rem')
         expect(r).toContain('--tw-hit-slop-r: 0.5rem')
         expect(r).toContain('--tw-hit-slop-b: 0.5rem')
@@ -59,6 +62,7 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
 
     it('sets position: relative only at zero specificity, so absolute wins', async () => {
         const css = await build(['absolute', 'hit-slop'])
+
         expect(css).toMatch(
             /:where\((&|\.hit-slop)\)\s*\{\s*position: relative/
         )
@@ -67,6 +71,7 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
 
     it('renders the ::before hit area reading the side vars', async () => {
         const a = rule(await build(['hit-slop']), '.hit-slop')
+
         expect(a).toContain('top: calc(var(--tw-hit-slop-t, 0px) * -1)')
         expect(a).toContain('border-radius: inherit')
         expect(a).toContain('pointer-events: inherit')
@@ -74,17 +79,20 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
 
     it('functional hit-slop-* resolves spacing scale', async () => {
         const r = rule(await build(['hit-slop-2']), '.hit-slop-2')
+
         expect(r).toContain('--tw-hit-slop-t: 0.5rem')
         expect(r).toContain('--tw-hit-slop-l: 0.5rem')
     })
 
     it('resolves arbitrary lengths', async () => {
         const r = rule(await build(['hit-slop-[10px]']), '.hit-slop-\\[10px\\]')
+
         expect(r).toContain('--tw-hit-slop-t: 10px')
     })
 
     it('directional utility sets only its own side var', async () => {
         const r = own(await build(['hit-slop-t-2']), '.hit-slop-t-2')
+
         expect(r).toContain('--tw-hit-slop-t: 0.5rem')
         expect(r).not.toContain('--tw-hit-slop-b:')
         expect(r).not.toContain('--tw-hit-slop-l:')
@@ -93,10 +101,12 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
 
     it('axis utilities set their two sides', async () => {
         const x = own(await build(['hit-slop-x-1']), '.hit-slop-x-1')
+
         expect(x).toContain('--tw-hit-slop-l: 0.25rem')
         expect(x).toContain('--tw-hit-slop-r: 0.25rem')
         expect(x).not.toContain('--tw-hit-slop-t:')
         const y = own(await build(['hit-slop-y-3']), '.hit-slop-y-3')
+
         expect(y).toContain('--tw-hit-slop-t: 0.75rem')
         expect(y).toContain('--tw-hit-slop-b: 0.75rem')
         expect(y).not.toContain('--tw-hit-slop-l:')
@@ -104,6 +114,7 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
 
     it('after family renders via ::after with its own private vars', async () => {
         const css = await build(['hit-slop-after-2'])
+
         expect(rule(css, '.hit-slop-after-2')).toContain(
             '--tw-hit-slop-after-t: 0.5rem'
         )
@@ -115,23 +126,28 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
 
     it('after family coexists with the before family without var clobbering', async () => {
         const css = await build(['hit-slop-2', 'hit-slop-after-4'])
+
         expect(rule(css, '.hit-slop-2')).toContain('--tw-hit-slop-t: 0.5rem')
         const after = rule(css, '.hit-slop-after-4')
+
         expect(after).toContain('--tw-hit-slop-after-t: 1rem')
         expect(after).not.toContain('--tw-hit-slop-t:')
     })
 
     it('debug utilities paint the matching pseudo element', async () => {
         const before = rule(await build(['hit-slop-debug']), '.hit-slop-debug')
+
         expect(before).toContain('outline')
         expect(before).toContain('dashed')
         const css = await build(['hit-slop-after-debug'])
+
         expect(rule(css, '.hit-slop-after-debug')).toContain('outline')
         expect(rule(css, '.hit-slop-after-debug')).not.toContain('::before')
     })
 
     it('registers every slop var as a non-inherited length, so nested elements start at 0px', async () => {
         const found = registrations(await build(['hit-slop-2']))
+
         for (const name of SLOP_VARS) {
             expect(found.get(name), name).toBe(NON_INHERITED_LENGTH)
         }
@@ -143,6 +159,7 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
             await build(['hit-slop-after-2']),
             '.hit-slop-after-2'
         )
+
         for (const side of ['t', 'r', 'b', 'l']) {
             expect(before).toContain(`--tw-hit-slop-${side}: inherit`)
             expect(after).toContain(`--tw-hit-slop-after-${side}: inherit`)
@@ -151,6 +168,7 @@ describe.each(engines)('hit-slop plugin under tailwind %s', (_label, build) => {
 
     it('emits nothing for negative candidates', async () => {
         const css = await build(['-hit-slop-2'])
+
         expect(css).not.toContain('-hit-slop-2 {')
     })
 })

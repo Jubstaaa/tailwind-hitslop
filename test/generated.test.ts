@@ -8,5 +8,6 @@ it('keeps index.css identical to the generated output (run `bun run generate`)',
         new URL('../index.css', import.meta.url),
         'utf8'
     )
+
     expect(committed).toBe(buildCss())
 })

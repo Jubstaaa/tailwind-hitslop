@@ -20,6 +20,7 @@ async function compileWith(candidates: string[], extraCss = '') {
             onDependency: () => {},
         }
     )
+
     return build(candidates)
 }
 
@@ -27,6 +28,7 @@ describe('bare hit-slop', () => {
     it('defaults all four sides to spacing 2 (8px)', async () => {
         const css = await compileWith(['hit-slop'])
         const r = rule(css, '.hit-slop')
+
         expect(r).toContain('--tw-hit-slop-t: calc(var(--spacing) * 2)')
         expect(r).toContain('--tw-hit-slop-r: calc(var(--spacing) * 2)')
         expect(r).toContain('--tw-hit-slop-b: calc(var(--spacing) * 2)')
@@ -36,6 +38,7 @@ describe('bare hit-slop', () => {
     it('renders the ::before hit area reading the side vars', async () => {
         const css = await compileWith(['hit-slop'])
         const r = rule(css, '.hit-slop')
+
         expect(r).toContain('::before')
         expect(r).toContain('position: relative')
         expect(r).toContain('top: calc(var(--tw-hit-slop-t, 0px) * -1)')
@@ -48,6 +51,7 @@ describe('functional hit-slop-*', () => {
     it('resolves spacing-scale numbers', async () => {
         const css = await compileWith(['hit-slop-2'])
         const r = rule(css, '.hit-slop-2')
+
         expect(r).toContain('--tw-hit-slop-t: calc(var(--spacing) * 2)')
         expect(r).toContain('--tw-hit-slop-l: calc(var(--spacing) * 2)')
     })
@@ -55,18 +59,21 @@ describe('functional hit-slop-*', () => {
     it('resolves fractional numbers', async () => {
         const css = await compileWith(['hit-slop-3.5'])
         const r = rule(css, '.hit-slop-3\\.5')
+
         expect(r).toContain('calc(var(--spacing) * 3.5)')
     })
 
     it('resolves arbitrary lengths', async () => {
         const css = await compileWith(['hit-slop-[10px]'])
         const r = rule(css, '.hit-slop-\\[10px\\]')
+
         expect(r).toContain('--tw-hit-slop-t: 10px')
     })
 
     it('drops the unresolved value arms (no duplicate declarations)', async () => {
         const css = await compileWith(['hit-slop-2'])
         const r = own(css, '.hit-slop-2')
+
         expect(r.match(/--tw-hit-slop-t:/g)).toHaveLength(1)
     })
 
@@ -76,11 +83,13 @@ describe('functional hit-slop-*', () => {
             '@theme { --hit-slop-row: 6px; }'
         )
         const r = rule(css, '.hit-slop-row')
+
         expect(r).toContain('var(--hit-slop-row)')
     })
 
     it('generates nothing for unknown named values without a token', async () => {
         const css = await compileWith(['hit-slop-row'])
+
         expect(css).not.toContain('.hit-slop-row')
     })
 })
@@ -89,6 +98,7 @@ describe('directional and axis utilities', () => {
     it('sets only its own side var', async () => {
         const css = await compileWith(['hit-slop-t-2'])
         const r = own(css, '.hit-slop-t-2')
+
         expect(r).toContain('--tw-hit-slop-t: calc(var(--spacing) * 2)')
         expect(r).not.toContain('--tw-hit-slop-b:')
         expect(r).not.toContain('--tw-hit-slop-l:')
@@ -99,6 +109,7 @@ describe('directional and axis utilities', () => {
         const css = await compileWith(['hit-slop-x-1', 'hit-slop-y-3'])
         const x = own(css, '.hit-slop-x-1')
         const y = own(css, '.hit-slop-y-3')
+
         expect(x).toContain('--tw-hit-slop-l: calc(var(--spacing) * 1)')
         expect(x).toContain('--tw-hit-slop-r: calc(var(--spacing) * 1)')
         expect(x).not.toContain('--tw-hit-slop-t:')
@@ -118,6 +129,7 @@ describe('directional and axis utilities', () => {
         ]) {
             const css = await compileWith([candidate])
             const r = rule(css, `.${candidate}`)
+
             expect(r, candidate).toContain(
                 'top: calc(var(--tw-hit-slop-t, 0px) * -1)'
             )
@@ -132,6 +144,7 @@ describe('hit-slop-after-* fallback family', () => {
     it('renders via ::after with its own private vars', async () => {
         const css = await compileWith(['hit-slop-after-2'])
         const r = rule(css, '.hit-slop-after-2')
+
         expect(r).toContain('::after')
         expect(r).not.toContain('::before')
         expect(r).toContain('--tw-hit-slop-after-t: calc(var(--spacing) * 2)')
@@ -142,6 +155,7 @@ describe('hit-slop-after-* fallback family', () => {
         const css = await compileWith(['hit-slop-2', 'hit-slop-after-4'])
         const before = rule(css, '.hit-slop-2')
         const after = rule(css, '.hit-slop-after-4')
+
         expect(before).toContain('--tw-hit-slop-t: calc(var(--spacing) * 2)')
         expect(after).toContain(
             '--tw-hit-slop-after-t: calc(var(--spacing) * 4)'
@@ -155,6 +169,7 @@ describe('hit-slop-after-* fallback family', () => {
             'hit-slop-after-x-1',
             'hit-slop-after-t-[6px]',
         ])
+
         expect(rule(css, '.hit-slop-after')).toContain(
             '--tw-hit-slop-after-t: calc(var(--spacing) * 2)'
         )
@@ -171,6 +186,7 @@ describe('debug utilities', () => {
     it('hit-slop-debug paints the ::before area', async () => {
         const css = await compileWith(['hit-slop-debug'])
         const r = rule(css, '.hit-slop-debug')
+
         expect(r).toContain('::before')
         expect(r).toContain('outline')
         expect(r).toContain('dashed')
@@ -180,6 +196,7 @@ describe('debug utilities', () => {
     it('hit-slop-after-debug paints the ::after area', async () => {
         const css = await compileWith(['hit-slop-after-debug'])
         const r = rule(css, '.hit-slop-after-debug')
+
         expect(r).toContain('::after')
         expect(r).not.toContain('::before')
     })
@@ -188,18 +205,21 @@ describe('debug utilities', () => {
 describe('core variant composition', () => {
     it('wraps in pointer-coarse media query', async () => {
         const css = await compileWith(['pointer-coarse:hit-slop-2'])
+
         expect(css).toContain('@media (pointer: coarse)')
         expect(css).toContain('--tw-hit-slop-t: calc(var(--spacing) * 2)')
     })
 
     it('wraps in hover and breakpoint variants', async () => {
         const css = await compileWith(['hover:hit-slop-3', 'md:hit-slop-2'])
+
         expect(css).toContain('@media (hover: hover)')
         expect(css).toContain('@media (width >= 48rem)')
     })
 
     it('emits nothing for negative or junk candidates', async () => {
         const css = await compileWith(['-hit-slop-2', 'hit-slop-junk!!'])
+
         expect(css).not.toContain('.hit-slop')
         expect(css).not.toContain('.-hit-slop')
     })
@@ -208,6 +228,7 @@ describe('core variant composition', () => {
 describe('nested hit-slop elements', () => {
     it('registers every slop var as a non-inherited length, so a nested element starts at 0px', async () => {
         const found = registrations(await compileWith(['hit-slop-2']))
+
         for (const name of SLOP_VARS) {
             expect(found.get(name), name).toBe(NON_INHERITED_LENGTH)
         }
@@ -217,6 +238,7 @@ describe('nested hit-slop elements', () => {
         const css = await compileWith(['hit-slop-6', 'hit-slop-after-x-2'])
         const before = rule(css, '.hit-slop-6')
         const after = rule(css, '.hit-slop-after-x-2')
+
         for (const side of ['t', 'r', 'b', 'l']) {
             expect(before).toContain(`--tw-hit-slop-${side}: inherit`)
             expect(after).toContain(`--tw-hit-slop-after-${side}: inherit`)
