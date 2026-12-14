@@ -33,7 +33,7 @@ jobs:
             contents: write
             pull-requests: write
         steps:
-            - uses: Jubstaaa/deploy-actions/release-please@aa0ab520c9ea1c228921a6b1c41ef158a1f8f044 # v8.6.0
+            - uses: Jubstaaa/deploy-actions/release-please@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
               with:
                   client-id: ${{ vars.APP_CLIENT_ID }}
                   private-key: ${{ secrets.APP_PRIVATE_KEY }}
@@ -41,7 +41,7 @@ jobs:
     deploy:
         needs: ci
         if: ${{ !cancelled() }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@aa0ab520c9ea1c228921a6b1c41ef158a1f8f044 # v8.6.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         permissions:
             contents: read
             packages: write
@@ -72,7 +72,7 @@ jobs:
         if: ${{ needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@aa0ab520c9ea1c228921a6b1c41ef158a1f8f044 # v8.6.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         with:
             base-urls: https://hitslop.ilkerbalcilar.com
             wait-for-url: 60
