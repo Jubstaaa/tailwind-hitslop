@@ -33,7 +33,7 @@ jobs:
             contents: write
             pull-requests: write
         steps:
-            - uses: Jubstaaa/deploy-actions/release-please@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+            - uses: Jubstaaa/deploy-actions/release-please@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
               with:
                   client-id: ${{ vars.APP_CLIENT_ID }}
                   private-key: ${{ secrets.APP_PRIVATE_KEY }}
@@ -41,7 +41,7 @@ jobs:
     deploy:
         needs: ci
         if: ${{ !cancelled() }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         permissions:
             contents: read
             packages: write
@@ -52,6 +52,8 @@ jobs:
             image: ghcr.io/jubstaaa/tailwind-hitslop
             url: https://hitslop.ilkerbalcilar.com
             ci-result: ${{ needs.ci.result }}
+            infisical-deploy-identity-id: 752578a6-74bb-48ac-916d-8ff9e2dffb74
+            infisical-deploy-project-slug: droplet-deploy-ci-ow-oz
             version: ${{ inputs.version }}
             cloudflare-zone-id: 4c77b2bc9b04bdc49ba9d423ec4f1d42
             cloudflare-purge-hosts: hitslop.ilkerbalcilar.com
@@ -62,8 +64,6 @@ jobs:
                 index.css
                 site
         secrets:
-            DO_HOST: ${{ secrets.DO_HOST }}
-            DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
             KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
             CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
 
@@ -72,7 +72,7 @@ jobs:
         if: ${{ needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         with:
             base-urls: https://hitslop.ilkerbalcilar.com
             wait-for-url: 60
