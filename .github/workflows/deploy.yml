@@ -65,7 +65,6 @@ jobs:
                 site
         secrets:
             KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
-            CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
 
     smoke:
         needs: deploy
