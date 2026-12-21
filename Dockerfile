@@ -3,7 +3,7 @@
 FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS bun
 
 # hadolint ignore=DL3057
-FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS dev
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS dev
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 RUN apk add --no-cache git \
     && ln -s bun /usr/local/bin/bunx \
@@ -15,7 +15,7 @@ ENTRYPOINT ["sh", "-c", "bun install --frozen-lockfile && exec \"$@\"", "--"]
 CMD ["bun", "run", "dev"]
 
 # hadolint ignore=DL3057
-FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS site
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS site
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app/site
 COPY site/package.json site/bun.lock ./
