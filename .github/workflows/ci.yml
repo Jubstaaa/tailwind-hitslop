@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
         with:
             jscpd: false
             depcruise: false
@@ -69,7 +69,7 @@ jobs:
     lighthouse:
         needs: site-changed
         if: ${{ needs.site-changed.outputs.site == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
         with:
             node-version-file: .node-version
             working-directory: site
@@ -78,7 +78,7 @@ jobs:
     smoke:
         needs: site-changed
         if: ${{ needs.site-changed.outputs.site == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
         with:
             node-version-file: .node-version
             working-directory: site
@@ -93,7 +93,7 @@ jobs:
             packages: write
             id-token: write
             attestations: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
         with:
             image: ghcr.io/jubstaaa/tailwind-hitslop
             push: true
