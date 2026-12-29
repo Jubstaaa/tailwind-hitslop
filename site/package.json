@@ -15,6 +15,9 @@
         "test": "vitest run",
         "verify": "bun run format:check && bun run lint && bun run test && bun run build"
     },
+    "overrides": {
+        "domutils": "^4.1.2"
+    },
     "dependencies": {
         "@fontsource-variable/bricolage-grotesque": "^5.3.0",
         "@fontsource-variable/jetbrains-mono": "^5.3.0",
