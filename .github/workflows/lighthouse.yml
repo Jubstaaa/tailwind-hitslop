@@ -1,0 +1,33 @@
+name: Lighthouse
+
+on:
+    schedule:
+        - cron: '0 6 * * 1'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    production:
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        with:
+            node-version-file: .node-version
+            working-directory: site
+            app-directory: site
+            build-script: ''
+
+    alert:
+        needs: production
+        if: ${{ always() && github.ref == 'refs/heads/main' }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            issues: write
+        steps:
+            - uses: Jubstaaa/deploy-actions/deploy-alert@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+              with:
+                  result: ${{ needs.production.result }}
+                  title: Lighthouse audit of production failed
+                  label: lighthouse-failure
+                  message: A page of hitslop.ilkerbalcilar.com fell below the Lighthouse assertions; the run's lighthouse-report artifact has the details.

@@ -30,8 +30,7 @@
         },
         "collect": {
             "numberOfRuns": 3,
-            "staticDistDir": "dist",
-            "url": ["http://localhost/"]
+            "url": ["https://hitslop.ilkerbalcilar.com/"]
         }
     }
 }
