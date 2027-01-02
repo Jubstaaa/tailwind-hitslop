@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             jscpd: false
             depcruise: false
@@ -69,7 +69,7 @@ jobs:
     smoke:
         needs: site-changed
         if: ${{ needs.site-changed.outputs.site == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             node-version-file: .node-version
             working-directory: site
@@ -84,7 +84,7 @@ jobs:
             packages: write
             id-token: write
             attestations: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             image: ghcr.io/jubstaaa/tailwind-hitslop
             push: true
